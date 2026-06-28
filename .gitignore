@@ -1,0 +1,53 @@
+# ============================================================
+# 3DGS artifacts — ignore large binary/data files at any depth
+# Keep: cfg.yml, stats/*.json, eval/*.json, *_info.json, *.log
+# (inherited from ../lctvgs, incl. the stray-PLY fix)
+# ============================================================
+
+# Checkpoints, PLY exports, renders, videos, TensorBoard
+results/**/ckpts/
+results/**/ply/
+results/**/renders/
+results/**/videos/
+results/**/tb/
+
+# Seed / init PLY copied into dirs
+results/**/init.ply
+
+# Any stray PLY at a results-dir top level (merged*.ply, compressed.ply, etc.)
+# — the ply/ rule above only catches files inside a ply/ subdir. THIS TRAP cost
+#   a near-miss 15 GB commit in lctvgs; keep this catch-all.
+results/**/*.ply
+
+# Compressed bitstreams / codec artifacts can be large — keep only manifests
+results/**/*.bin
+results/**/*.bits
+
+# Numpy binary arrays
+results/**/*.npy
+
+# PyTorch tensors / checkpoints
+results/**/*.pt
+results/**/*.pth
+
+# LoD / layer PLY trees
+results/**/layers/
+results/**/levels/
+results/**/lods/
+
+# Datasets — raw images, depth, point clouds; never committed
+datasets/
+
+# Scratch logs from long SLURM runs
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Build artifacts from CUDA extensions (Scaffold-GS rasterizer, gridencoder, ...)
+build/
+*.so
+*.egg-info/

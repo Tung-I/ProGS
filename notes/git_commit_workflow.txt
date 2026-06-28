@@ -1,0 +1,65 @@
+========================================================================
+HOW TO COMMIT THIS REPO (ProGS) — with the gsplat submodule
+========================================================================
+Repo:      https://github.com/Tung-I/ProGS.git          (remote: origin, branch: main)
+Submodule: gsplat/  ->  https://github.com/Tung-I/gsplat-lctvgs.git
+           (.gitmodules; inside gsplat the remote "lctvgs" = our fork,
+            "origin" = upstream nerfstudio — do NOT push there)
+           Pinned commit: fca0873 ("PLY init + block-camera finetuning support")
+
+Big binary repo. Two traps: (1) stray PLYs .gitignore misses, (2) submodule
+SHA not pushed. Follow in order.
+
+STEP 0 — see what changed
+    cd /work/pi_rsitaram_umass_edu/tungi/ProGS
+    git status -s
+    git status -sb | head -1            # ahead/behind vs origin/main
+
+STEP 1 — guard against committing huge binaries (THE #1 TRAP)
+  .gitignore excludes results/**/ply/ but that ONLY catches PLYs inside a ply/
+  subdir. A catch-all results/**/*.ply is included (also *.bin/*.bits/*.npy/
+  *.pt/*.pth, layers/, levels/, lods/, datasets/). Before staging, list the
+  biggest untracked files git would add:
+    git ls-files --others --exclude-standard results/ \
+      | while read f; do du -h "$f"; done | sort -rh | head -20
+  Anything >50 MB that is NOT a *.log → STOP and add an ignore rule first.
+  (GitHub rejects >100 MB; per-step logs ~10-20 MB are kept on purpose.)
+
+STEP 2 — handle the gsplat submodule (only if it changed)
+  A modified "gsplat" line = the submodule pointer moved. The parent stores only
+  the submodule SHA, so that SHA MUST be on the submodule's remote or clones break.
+    cd gsplat
+    git log --oneline -1
+    git branch -r --contains HEAD       # must list lctvgs/main (our fork)
+    git push lctvgs HEAD:main           # only if HEAD is NOT already on lctvgs/main
+    cd ..
+  To NOT bump the submodule, simply don't `git add gsplat`.
+
+STEP 3 — stage, then VERIFY nothing huge slipped in
+    git add -A
+    git diff --cached --name-only | grep -iE '\.(ply|bin|bits|npy|pt|pth)$|ckpts/'   # must be EMPTY
+    git diff --cached --name-only | while read f; do [ -f "$f" ] && du -h "$f"; done | sort -rh | head -12
+    git diff --cached gsplat            # confirm submodule pointer change is intended
+
+STEP 4 — commit (end message with the Co-Authored-By line)
+    git commit -F - <<'EOF'
+    <short summary>
+
+    - what changed
+    - gsplat submodule -> <short sha> (<why>)   # only if bumped
+
+    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+    EOF
+
+STEP 5 — push
+    git push origin main
+
+RECOVERY — committed something huge but NOT pushed yet
+    git reset --soft HEAD~1            # undo commit, keep changes staged
+    git restore --staged <bigfile>     # unstage offender; add ignore rule; recommit
+  (After push, removing a big file needs a history rewrite — much harder. Always
+   do STEP 3 verification BEFORE pushing.)
+
+ONE-LINER (only after you trust .gitignore and the submodule is pushed):
+    git add -A && git commit -m "msg" && git push origin main
+========================================================================

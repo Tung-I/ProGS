@@ -1,0 +1,19 @@
+ProGS — running experiment log
+==============================
+
+2026-06-28 — Repo bootstrapped (by Claude, from the ../lctvgs LapisGS project).
+  - git init (pre-existing), remote origin = github.com/Tung-I/ProGS.git, branch main
+  - Added gsplat submodule (github.com/Tung-I/gsplat-lctvgs) pinned to fca0873,
+    self-contained (cloned via local --reference then dissociated/repacked).
+  - Wrote scaffolding:
+      CLAUDE.md                          — env block, paths, goal, conventions
+      .gitignore                         — inherited + stray-PLY catch-all + codec bins
+      notes/progs_paper_summary.md       — full method extraction (arXiv 2603.09703v1)
+      notes/INHERITED_KNOWLEDGE.md       — transferable lessons from LapisGS repro
+      notes/progs_implementation_plan.md — Phase 0..4 roadmap
+      notes/git_commit_workflow.txt      — commit playbook (gsplat submodule)
+  - No ProGS algorithm code yet. Next: Phase 0 (find ProGS code / stand up HAC
+    baseline + dedicated Scaffold-GS/HAC env), per the plan.
+
+KEY REMINDER (from lctvgs): establish a ground-truth reference BEFORE optimizing.
+ProGS is anchor/Scaffold-GS/HAC-based — NOT the per-Gaussian gsplat pipeline.
